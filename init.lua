@@ -183,8 +183,6 @@ vim.diagnostic.config {
   virtual_text = true, -- Text shows up at the end of the line
   virtual_lines = false, -- Text shows up underneath the line, with virtual lines
 
-  -- Auto open the float, so you can easily read the errors when jumping with `[d` and `]d`
-  jump = { float = true },
 }
 
 vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
@@ -340,19 +338,22 @@ require('lazy').setup({
       fzf.setup {}
 
       -- General search keymaps (mirrors the commented-out Telescope block above)
-      vim.keymap.set('n', '<leader>sh', fzf.helptags, { desc = '[S]earch [H]elp' })
-      vim.keymap.set('n', '<leader>sk', fzf.keymaps, { desc = '[S]earch [K]eymaps' })
-      vim.keymap.set('n', '<leader>sf', fzf.files, { desc = '[S]earch [F]iles' })
-      vim.keymap.set('n', '<leader>ss', fzf.builtin, { desc = '[S]earch [S]elect fzf-lua' })
-      vim.keymap.set({ 'n', 'v' }, '<leader>sw', fzf.grep_cword, { desc = '[S]earch current [W]ord' })
-      vim.keymap.set('n', '<leader>sg', fzf.live_grep, { desc = '[S]earch by [G]rep' })
-      vim.keymap.set('n', '<leader>sd', fzf.diagnostics_workspace, { desc = '[S]earch [D]iagnostics' })
-      vim.keymap.set('n', '<leader>sr', fzf.resume, { desc = '[S]earch [R]esume' })
-      vim.keymap.set('n', '<leader>s.', fzf.oldfiles, { desc = '[S]earch Recent Files ("." for repeat)' })
-      vim.keymap.set('n', '<leader>sc', fzf.commands, { desc = '[S]earch [C]ommands' })
-      vim.keymap.set('n', '<leader><leader>', fzf.buffers, { desc = '[ ] Find existing buffers' })
-      vim.keymap.set('n', '<leader>/', fzf.blines, { desc = '[/] Fuzzily search in current buffer' })
-      vim.keymap.set('n', '<leader>s/', fzf.grep_open_files, { desc = '[S]earch [/] in Open Files' })
+      -- Wrapped in lambdas so a bad function name only errors on keypress, not at startup.
+      vim.keymap.set('n', '<leader>sh', function() fzf.helptags() end, { desc = '[S]earch [H]elp' })
+      vim.keymap.set('n', '<leader>sk', function() fzf.keymaps() end, { desc = '[S]earch [K]eymaps' })
+      vim.keymap.set('n', '<leader>sf', function() fzf.files() end, { desc = '[S]earch [F]iles' })
+      vim.keymap.set('n', '<C-p>', function() fzf.files() end, { desc = '[S]earch [F]iles' })
+      vim.keymap.set('n', '<leader>ss', function() fzf.builtin() end, { desc = '[S]earch [S]elect fzf-lua' })
+      vim.keymap.set({ 'n', 'v' }, '<leader>sw', function() fzf.grep_cword() end, { desc = '[S]earch current [W]ord' })
+      vim.keymap.set('n', '<leader>sg', function() fzf.live_grep() end, { desc = '[S]earch by [G]rep' })
+      vim.keymap.set('n', '<leader>sd', function() fzf.diagnostics_workspace() end, { desc = '[S]earch [D]iagnostics' })
+      vim.keymap.set('n', '<leader>sr', function() fzf.resume() end, { desc = '[S]earch [R]esume' })
+      vim.keymap.set('n', '<leader>s.', function() fzf.oldfiles() end, { desc = '[S]earch Recent Files ("." for repeat)' })
+      vim.keymap.set('n', '<leader>sc', function() fzf.commands() end, { desc = '[S]earch [C]ommands' })
+      vim.keymap.set('n', '<leader><leader>', function() fzf.buffers() end, { desc = '[ ] Find existing buffers' })
+      vim.keymap.set('n', '<leader>/', function() fzf.blines() end, { desc = '[/] Fuzzily search in current buffer' })
+      -- fzf-lua has no grep_open_files; live_grep is the closest equivalent
+      vim.keymap.set('n', '<leader>s/', function() fzf.live_grep { resume = false } end, { desc = '[S]earch [/] in Open Files' })
       vim.keymap.set('n', '<leader>sn', function() fzf.files { cwd = vim.fn.stdpath 'config' } end, { desc = '[S]earch [N]eovim files' })
 
       -- LSP picker keymaps (attached per-buffer on LspAttach)
@@ -360,12 +361,12 @@ require('lazy').setup({
         group = vim.api.nvim_create_augroup('fzf-lsp-attach', { clear = true }),
         callback = function(event)
           local buf = event.buf
-          vim.keymap.set('n', 'grr', fzf.lsp_references, { buffer = buf, desc = '[G]oto [R]eferences' })
-          vim.keymap.set('n', 'gri', fzf.lsp_implementations, { buffer = buf, desc = '[G]oto [I]mplementation' })
-          vim.keymap.set('n', 'grd', fzf.lsp_definitions, { buffer = buf, desc = '[G]oto [D]efinition' })
-          vim.keymap.set('n', 'gO', fzf.lsp_document_symbols, { buffer = buf, desc = 'Open Document Symbols' })
-          vim.keymap.set('n', 'gW', fzf.lsp_workspace_symbols, { buffer = buf, desc = 'Open Workspace Symbols' })
-          vim.keymap.set('n', 'grt', fzf.lsp_typedefs, { buffer = buf, desc = '[G]oto [T]ype Definition' })
+          vim.keymap.set('n', 'grr', function() fzf.lsp_references() end, { buffer = buf, desc = '[G]oto [R]eferences' })
+          vim.keymap.set('n', 'gri', function() fzf.lsp_implementations() end, { buffer = buf, desc = '[G]oto [I]mplementation' })
+          vim.keymap.set('n', 'grd', function() fzf.lsp_definitions() end, { buffer = buf, desc = '[G]oto [D]efinition' })
+          vim.keymap.set('n', 'gO', function() fzf.lsp_document_symbols() end, { buffer = buf, desc = 'Open Document Symbols' })
+          vim.keymap.set('n', 'gW', function() fzf.lsp_workspace_symbols() end, { buffer = buf, desc = 'Open Workspace Symbols' })
+          vim.keymap.set('n', 'grt', function() fzf.lsp_type_definitions() end, { buffer = buf, desc = '[G]oto [T]ype Definition' })
         end,
       })
     end,
